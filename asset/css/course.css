@@ -1,0 +1,148 @@
+body {
+    background-color: rgb(255, 255, 255);
+    font-family: 'Times New Roman', Times, serif;
+    padding: 0;
+    margin: 0;
+}
+
+
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 20px 100px;
+    background: linear-gradient(to bottom, #746d6d, #c2a1ca);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+header .logo {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+header ul {
+    display: flex;
+}
+
+header ul li {
+    list-style: none;
+    margin-right: 40px;
+}
+
+header ul li a {
+    text-decoration: none;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+header ul li a:hover {
+    color: #ff3f3f;
+}
+
+
+.os {
+    color: #3056ff;
+}
+
+.cont h1 {
+    padding: 10px;
+    margin-top: 120px;
+}
+
+img {
+    width: 200px;
+    height: auto;
+}
+
+.course-container {
+    display : grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+
+}
+
+a {
+    text-decoration: none;
+    color: #181616;
+}
+
+.course-card {
+    background: linear-gradient(to right, #38029b8e, #3a243f);
+    border-radius: 10px;
+    color: #fff;
+    padding: 20px;
+    margin: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+}
+img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+button {
+    background-color: #25d1fc;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.cta {
+    background: #080808;
+    color: #fff;
+    padding: 50px 0;
+    text-align: center;
+}
+
+.cta .container {
+    max-width: 100%;
+}
+
+
+.footer .container{
+    background: #2c2b2b;
+    color: #fff;
+    text-align: center;
+    padding: 20px 0;
+}
+
+
+@media (max-width: 768px) {
+    .container {
+        width: 90%;
+        margin: 20px auto;
+    }
+
+    .main-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .enroll-section {
+        width: 90%;
+        margin-top: 20px;
+    }
+
+    .container img {
+        width: 100%;
+        height: auto;
+    }
+
+    
+
+}
+

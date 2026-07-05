@@ -1,0 +1,240 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Poppins", sans-serif;
+  background: #e2dfdf;
+}
+
+.logo {
+    color: #fff;
+    text-decoration: none;
+}
+
+nav {
+    position: relative;
+    background-color: #78ad78;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+    padding: 10px 30px;
+
+
+}
+nav ul {
+    display: flex;
+    gap: 30px;
+}
+
+nav ul li {
+    list-style: none;
+}
+
+nav ul li a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.icons i{
+    color: #fff;
+    font-size: 80px;
+    cursor: pointer;
+}
+
+
+
+
+
+
+/* 
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80px;
+  width: 100%;
+  position: sticky;
+  top: 0;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(10px);
+  z-index: 999;
+}
+
+.navbar-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 2rem;
+  max-width: 1600px;
+}
+
+.navbar-logo {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  color: #240380;
+}
+
+.navbar-container .navbar-menu {
+  display: flex;
+  gap: 1.5rem;
+  text-align: center;
+  list-style: none;
+}
+
+.navbar-container .navbar-menu li a {
+  text-decoration: none;
+  color: #240380;
+  font-size: 1.3rem;
+  font-weight: 500;
+  padding: 3px 20px;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  transition: all 0.7s ease;
+  white-space: no-wrap;
+}
+
+.navbar-container .navbar-menu li a:hover {
+  color: #08a7e6;
+  background-color: rgba(188, 212, 229, 0.8);
+  border: 2px solid #1502b9;
+}
+
+.navbar-toggle {
+  background: transparent;
+  cursor: pointer;
+  border: none;
+  padding: 10px;
+  display: none;
+}
+
+.bar {
+  display: block;
+  width: 25px;
+  height: 3px;
+  margin: 5px auto;
+  background: #161616;
+  transition: all 0.3s ease-in-out;
+}
+  
+Navbar Media query 
+
+@media (max-width: 800px) {
+  .navbar {
+    backdrop-filter: none;
+  }
+
+  .navbar-container .navbar-menu {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.7rem !important;
+    position: absolute;
+    height: 100vh;
+    width: 250px;
+    top: 0;
+    right: 0;
+    padding: 5rem 1.5rem;
+    box-shadow: 0 10px 10px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(10px);
+  }
+
+  .navbar-container .navbar-menu.active {
+    display: flex;
+  }
+
+  .navbar-toggle {
+    display: block;
+    z-index: 999;
+    color: #080808;
+  }
+
+  .navbar-toggle.active .bar:nth-child(2) {
+    opacity: 0;
+  }
+
+  .navbar-toggle.active .bar:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+
+  .navbar-toggle.active .bar:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+}
+ end header */
+
+main .container {
+  max-width: 100%;
+  min-height: 50vh;
+  margin: 100px auto;
+  align-items: center;
+  background: linear-gradient(to right, #08a7e6, #ab08d4);
+}
+
+main .container {
+  color: #fff;
+  font-size: 32px;
+  text-align: center;
+  padding-top: 100px;
+  padding-left: 100px;
+}
+
+main .container h2 {
+  font-size: 55px;
+}
+
+main .container p {
+  color: #f5f5f5;
+  font-size: 16px;
+  padding: 10px;
+}
+
+@keyframes grow {
+  from {
+    font-size: 20px;
+  }
+
+  to {
+    font-size: 40px;
+  }
+}
+
+.content-flow {
+  animation-name: grow;
+  animation-duration: 2s;
+  animation-fill-mode: forwards;
+}
+
+/* end */
+
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  header ul {
+    flex-direction: column;
+    margin-top: 10px;
+  }
+
+  header ul li {
+    margin-right: 0;
+    margin-bottom: 10px;
+  }
+
+  main .container {
+    margin-top: 100px;
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+
+}

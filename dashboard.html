@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vault — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #07080f;
+      --surface:    #0d0f1e;
+      --glass:      rgba(255,255,255,0.055);
+      --glass2:     rgba(255,255,255,0.03);
+      --border:     rgba(255,255,255,0.09);
+      --border-hi:  rgba(131,110,255,0.45);
+      --violet:     #836eff;
+      --violet-sat: #6c54ff;
+      --teal:       #2ee8c4;
+      --text:       #e8eaf2;
+      --muted:      #6e718a;
+      --danger:     #ff5470;
+      --success:    #2ee8a0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* ─── ANIMATED BG ─── */
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .mesh-bg::before {
+      content: '';
+      position: absolute;
+      width: 800px; height: 800px;
+      top: -200px; left: -200px;
+      background: radial-gradient(ellipse, rgba(108,84,255,0.14) 0%, transparent 65%);
+      animation: drift1 16s ease-in-out infinite alternate;
+    }
+    .mesh-bg::after {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      bottom: -150px; right: -100px;
+      background: radial-gradient(ellipse, rgba(46,232,196,0.09) 0%, transparent 65%);
+      animation: drift2 20s ease-in-out infinite alternate;
+    }
+    @keyframes drift1 {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(60px,50px) scale(1.1); }
+    }
+    @keyframes drift2 {
+      from { transform: translate(0,0); }
+      to   { transform: translate(-50px,-40px); }
+    }
+
+    /* ─── LOADING SCREEN ─── */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      transition: opacity 0.3s;
+    }
+    #loading-screen.hidden { opacity: 0; pointer-events: none; }
+
+    .load-spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--violet);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .load-text { color: var(--muted); font-size: 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── NAVBAR ───  */
+    /* .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 64px;
+      background: rgba(7,8,15,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .nav-logo-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--violet-sat), #4a3aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-email {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .nav-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet-sat), #4a3aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1.5px solid var(--border-hi);
+      cursor: default;
+      user-select: none;
+    }
+
+    .btn-signout {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-signout:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }  */ 
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.95rem 1.5rem;
+      background: rgba(7, 8, 15, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-wrap: wrap;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      text-decoration: none;
+      color: var(--text);
+      order: 1;
+    }
+
+    .nav-logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--violet-sat), #4a3aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-links {
+      order: 3;
+      width: 100%;
+      display: none;
+    }
+
+    .nav-links ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin: 0;
+      padding: 0.5rem 0;
+    }
+
+    .nav-links ul li a {
+      display: block;
+      padding: 0.85rem 1rem;
+      color: var(--text);
+      text-decoration: none;
+      border-radius: 0.85rem;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-links ul li a:hover,
+    .nav-links ul li a.active {
+      background: rgba(255,255,255,0.06);
+      color: var(--violet);
+    }
+
+    .nav-right {
+      display: none;
+      order: 4;
+      width: 100%;
+      flex-direction: column;
+      gap: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .nav-email {
+      color: var(--muted);
+      font-size: 0.92rem;
+      word-break: break-all;
+    }
+
+    .nav-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet-sat), #4a3aff);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-hi);
+      color: var(--text);
+    }
+
+    .btn-signout {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.85rem 1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    }
+
+    .btn-signout:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(255,84,112,0.08);
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 24px;
+      height: 18px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      order: 2;
+    }
+
+    .hamburger span {
+      width: 100%;
+      height: 2px;
+      background-color: var(--text);
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      border-radius: 999px;
+    }
+
+    .navbar.is-open .hamburger span:nth-child(1) {
+      transform: translateY(8px) rotate(45deg);
+    }
+    .navbar.is-open .hamburger span:nth-child(2) {
+      opacity: 0;
+    }
+    .navbar.is-open .hamburger span:nth-child(3) {
+      transform: translateY(-8px) rotate(-45deg);
+    }
+
+    .navbar.is-open .nav-links,
+    .navbar.is-open .nav-right {
+      display: block;
+    }
+
+    .navbar.is-open .nav-right {
+      display: flex;
+    }
+
+    @media screen and (min-width: 768px) {
+      .navbar {
+        flex-wrap: nowrap;
+        gap: 2rem;
+      }
+
+      .hamburger {
+        display: none;
+      }
+
+      .nav-links {
+        order: 2;
+        width: auto;
+        display: block;
+        border-top: none;
+        padding: 0;
+      }
+
+      .nav-links ul {
+        flex-direction: row;
+        gap: 1.5rem;
+        padding: 0;
+      }
+
+      .nav-links ul li a {
+        padding: 0.5rem 0;
+      }
+
+      .nav-right {
+        order: 3;
+        width: auto;
+        display: flex;
+        flex-direction: row;
+        gap: 1rem;
+        padding: 0;
+        border: none;
+      }
+
+      .nav-email {
+        font-size: 0.9rem;
+      }
+
+      .nav-avatar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.85rem;
+      }
+    }
+
+
+
+
+
+    /* ─── MAIN CONTENT ─── */
+    .main {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 48px 32px 80px;
+      transition: margin-top 0.3s ease;
+    }
+
+    /* ─── WELCOME HERO ─── */
+    .welcome-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .welcome-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .welcome-heading {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      line-height: 1.1;
+    }
+
+    .welcome-heading span {
+      background: linear-gradient(90deg, var(--violet), var(--teal));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(46,232,160,0.08);
+      border: 1px solid rgba(46,232,160,0.2);
+      border-radius: 99px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ─── STATS ROW ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .stat-icon { font-size: 22px; margin-bottom: 12px; }
+
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ─── GRID ─── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .nav-email { display: none; }
+      .welcome-heading { font-size: 26px; }
+    }
+
+    /* ─── CARDS ─── */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      backdrop-filter: blur(12px);
+    }
+
+    .card-full { margin-bottom: 16px; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .card-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(131,110,255,0.12);
+      color: var(--violet);
+      border: 1px solid rgba(131,110,255,0.2);
+    }
+
+    /* ─── PROFILE BLOCK ─── */
+    .profile-block {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .profile-avatar {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet-sat), #4a3aff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      border: 2px solid var(--border-hi);
+      flex-shrink: 0;
+    }
+
+    .profile-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .profile-email {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ─── META ROWS ─── */
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+    }
+
+    .meta-key { color: var(--muted); }
+
+    .meta-val {
+      font-weight: 600;
+      font-family: monospace;
+      font-size: 12.5px;
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .meta-val.ok   { color: var(--success); border-color: rgba(46,232,160,0.2); background: rgba(46,232,160,0.06); }
+    .meta-val.warn { color: #f0d44e; border-color: rgba(240,212,78,0.2); background: rgba(240,212,78,0.06); }
+
+    /* ─── UID BLOCK ─── */
+    .uid-block {
+      background: var(--glass2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--muted);
+      word-break: break-all;
+      line-height: 1.6;
+    }
+
+    .uid-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--violet);
+      margin-bottom: 4px;
+    }
+
+    /* ─── ACTIVITY PLACEHOLDER ─── */
+    .activity-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .activity-empty .icon { font-size: 36px; margin-bottom: 12px; }
+    .activity-empty p { font-size: 14px; line-height: 1.5; }
+
+    /* ─── QUICK ACTIONS ─── */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-btn {
+      background: var(--glass2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .action-btn:hover {
+      border-color: var(--border-hi);
+      background: rgba(131,110,255,0.06);
+    }
+
+    .action-btn .icon { font-size: 18px; }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--glass);
+      border: 1px solid var(--border-hi);
+      backdrop-filter: blur(20px);
+      color: var(--text);
+      padding: 11px 22px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 999;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+      opacity: 0;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+
+    
+.logo {
+    color: #fff;
+    text-decoration: none;
+}
+
+nav {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 70px;
+    padding: 10px 30px;
+}
+nav ul {
+    display: flex;
+    gap: 30px;
+}
+
+nav ul li {
+    list-style: none;
+}
+
+nav ul li a {
+    color: #fff;
+    text-decoration: none;
+}
+
+nav ul li a:hover {
+  color: #4a3aff;
+}
+
+/* end of header */
+
+/* main */
+
+
+main  .container {
+    max-width: 100%;
+    min-height: 50vh;
+    margin: 100px auto;
+    align-items: center;
+}
+
+main .container {
+    color: #fff;
+    font-size: 32px;
+    text-align: center;
+    padding-top: 100px;
+    padding-left: 100px;
+}
+
+main .container h2 {
+    font-size: 55px;
+}
+
+main .container p {
+    color: #f5f5f5;
+    font-size: 19px;
+    padding: 10px;
+}
+
+.btn {
+    padding: 20px 20px;
+    font-size: 20px;
+    margin: 10px;
+    border-radius: 8px;
+    border: none;
+    color: #fcfcfd;
+    background-color: #0224bb;
+}
+
+.btn:hover {
+    background-color:#0224bb;
+    color: #06b0ff;
+    transform: translateY(-5px);
+    transition: 0.5s ease;
+}
+/* end */
+
+button a {
+    text-decoration: none;
+    color: #fff;
+}
+
+.features {
+    padding: 0 10px 10px 10px;
+    color: #fff
+}
+
+.features .container {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.features .feature {
+    margin: 20px 0;
+    text-align: center;
+}
+
+.features .feature h3 {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+
+.features .feature p {
+    color: #fcfcfc;
+    font-size: 16px;
+}
+
+.testimonials {
+    background: #080808;
+    padding: 50px 0;
+}
+
+.testimonials .container {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.testimonials .testimonial {
+    margin: 20px 0;
+    text-align: center;
+}
+
+.testimonials .testimonial p {
+    font-size: 18px;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.testimonials .testimonial h3 {
+    font-size: 16px;
+    color: #c7bcbc;
+}
+
+.cta {
+    background: #080808;
+    color: #fff;
+    padding: 50px 0;
+    text-align: center;
+}
+
+.cta .container {
+    max-width: 100%;
+}
+
+@media (max-width: 768px) {
+    .features .container,
+    .testimonials .container {
+        padding: 0 20px 20px 0;
+    }
+    main .container p {
+        padding: 0 40px 0 30px;
+    }
+
+
+}
+
+/* ==========================================================================
+   Variables & Reset Basics
+   ========================================================================== */
+:root {
+  --nav-bg: #111827;        /* Dark Slate Gray */
+  --nav-text: #f9fafb;
+  --nav-hover-bg: #1f2937;
+  --accent-color: #3b82f6;  /* Royal Blue accent */
+  --btn-bg: #ef4444;       /* Sign-out Red */
+  --transition-speed: 0.25s;
+}
+
+/* Scoped layout rules */
+.navbar {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background-color: var(--nav-bg);
+  color: var(--nav-text);
+  font-family: system-ui, -apple-system, sans-serif;
+  position: relative;
+  z-index: 1000;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* ==========================================================================
+   Mobile-First Components (Default Layout for Mobile/Tablets)
+   ========================================================================== */
+
+/* --- Logo --- */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--nav-text);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.nav-logo-icon {
+  display: flex;
+  align-items: center;
+}
+
+</style>
+</head>
+<body>
+
+  <div class="mesh-bg"></div>
+
+   <!-- LOADING  -->
+  <div id="loading-screen">
+    <div class="load-spinner"></div>
+    <div class="load-text">Verifying session…</div>
+  </div>
+
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-icon">
+        <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+          <path d="M11 2L4 6V11C4 14.87 7.13 18.49 11 19.5C14.87 18.49 18 14.87 18 11V6L11 2Z" fill="white" fill-opacity="0.9"/>
+        </svg>
+      </div>
+      BIU
+    </a>
+
+    <div class="nav-links">
+      <ul>
+        <li><a href="#" class="active">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="courses.html">Course</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="nav-right">
+      <span class="nav-email" id="nav-email">user@academy.com</span>
+      <div class="nav-avatar" id="nav-avatar">U</div>
+      <button class="btn-signout" id="btn-signout">Sign out</button>
+    </div>
+
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+
+
+
+
+
+    <!-- MAIN  -->
+  <main class="main">
+
+     <!-- Welcome -->
+    <div class="welcome-row">
+      <div>
+         <div class="welcome-sub" id="welcome-date">-</div>
+        <div class="welcome-heading">
+          Welcome back, <span id="welcome-name">—</span>
+        </div>
+      </div>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        Session active
+      </div>
+    </div>
+
+
+    
+    <main>
+        <div class="container">
+            <p>Your one-stop destination for learning about operating systems. Explore our courses and enhance your knowledge.</p>
+        </div>
+    </main>
+
+
+
+    
+    <section class="features">
+      <div class="container">
+        <h2>Our Features</h2>
+        <div class="feature">
+          <h3>Comprehensive Courses</h3>
+          <p>
+            We offer a wide range of courses covering various topics in
+            operating systems and related technologies.
+          </p>
+        </div>
+        <div class="feature">
+          <h3>Expert Instructors</h3>
+          <p>
+            Our courses are taught by experienced instructors who are experts in
+            their fields.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="testimonials">
+      <div class="container">
+        <h2>What Our Students Say</h2>
+        <div class="testimonial">
+          <p>
+            "OS Learning Academy has been a game-changer for my career. The
+            courses are well-structured and the instructors are fantastic!"
+          </p>
+          <h3>- Jane Doe</h3>
+        </div>
+        <div class="testimonial">
+          <p>
+            "I highly recommend OS Learning Academy to anyone looking to enhance
+            their knowledge of operating systems."
+          </p>
+          <h3>- John Smith</h3>
+        </div>
+      </div>
+    </section>
+
+
+
+
+
+    <!-- Stats 
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">🔐</div>
+        <div class="stat-value" id="stat-provider">—</div>
+        <div class="stat-label">Auth provider</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value" id="stat-confirmed">—</div>
+        <div class="stat-label">Email status</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value" id="stat-days">—</div>
+        <div class="stat-label">Days as member</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🕐</div>
+        <div class="stat-value" id="stat-logins">Active</div>
+        <div class="stat-label">Session</div>
+      </div>
+    </div>
+
+    <!-- Profile + Session 
+    <div class="grid-2">
+
+      <!-- Profile card 
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Profile</div>
+          <div class="card-badge">Supabase Auth</div>
+        </div>
+
+        <div class="profile-block">
+          <div class="profile-avatar" id="profile-avatar">?</div>
+          <div>
+            <div class="profile-name" id="profile-name">—</div>
+            <div class="profile-email" id="profile-email">—</div>
+          </div>
+        </div>
+
+        <div class="meta-list">
+          <div class="meta-row">
+            <span class="meta-key">Account created</span>
+            <span class="meta-val" id="meta-created">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Last sign in</span>
+            <span class="meta-val" id="meta-signin">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Email confirmed</span>
+            <span class="meta-val" id="meta-confirmed">—</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key">Provider</span>
+            <span class="meta-val" id="meta-provider">—</span>
+          </div>
+        </div>
+      </div>
+
+       Quick actions 
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Quick actions</div>
+        </div>
+
+        <div class="actions-grid">
+          <button class="action-btn" onclick="showToast('🚧 Feature coming soon')">
+            <span class="icon">✏️</span> Edit profile
+          </button>
+          <button class="action-btn" onclick="showToast('🚧 Feature coming soon')">
+            <span class="icon">🔑</span> Change password
+          </button>
+          <button class="action-btn" onclick="showToast('🚧 Feature coming soon')">
+            <span class="icon">🔔</span> Notifications
+          </button>
+          <button class="action-btn" onclick="showToast('🚧 Feature coming soon')">
+            <span class="icon">🛡️</span> Security log
+          </button>
+        </div>
+
+         UID block 
+        <div style="margin-top: 20px;">
+          <div class="uid-label">User ID (UID)</div>
+          <div class="uid-block" id="uid-block">—</div>
+        </div>
+      </div>
+    </div>
+
+   Recent activity placeholder 
+    <div class="card card-full">
+      <div class="card-header">
+        <div class="card-title">Recent activity</div>
+        <div class="card-badge">PostgreSQL</div>
+      </div>
+      <div class="activity-empty">
+        <div class="icon">📊</div>
+        <p>Activity will appear here as you use the app.<br/>Data is stored in your Supabase PostgreSQL database.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <div class="toast" id="toast"></div> -->
+
+  <script>
+    const SUPABASE_URL  = 'https://kcotffruugqlfvbsqlcq.supabase.co';
+    const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtjb3RmZnJ1dWdxbGZ2YnNxbGNxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODExODI5NTMsImV4cCI6MjA5Njc1ODk1M30.KDOqtGbn4HQaN6FTtamDoa9ny5d64p1MTWLk9TW_TKo';
+
+    const { createClient } = supabase;
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+    // ─── BOOT: verify session, redirect if none ───
+    window.addEventListener('DOMContentLoaded', async () => {
+      const { data: { session }, error } = await sb.auth.getSession();
+
+      if (!session?.user) {
+        // No valid session — kick back to login
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // Hide loader, populate UI
+      document.getElementById('loading-screen').classList.add('hidden');
+      populateDashboard(session.user);
+
+      // Keep listening in case session expires
+      sb.auth.onAuthStateChange((event, session) => {
+        // Redirect on sign-out or session expiry
+        if (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION')) {
+          sessionStorage.setItem('vault_logged_out', '1');
+          window.location.href = 'index.html';
+        }
+      });
+    });
+
+    // ─── POPULATE ───
+    function populateDashboard(user) {
+      const name     = user.user_metadata?.full_name || user.email?.split('@')[0] || 'User';
+      const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      const provider = user.app_metadata?.provider || 'email';
+      const confirmed = !!user.email_confirmed_at;
+
+      const fmtDate  = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+      const fmtFull  = d => d ? new Date(d).toLocaleString() : '—';
+
+      // Days as member
+      const daysSince = user.created_at
+        ? Math.floor((Date.now() - new Date(user.created_at)) / 86400000)
+        : 0;
+
+      // Navbar
+      document.getElementById('nav-email').textContent  = user.email;
+      document.getElementById('nav-avatar').textContent = initials;
+
+      // Welcome
+      document.getElementById('welcome-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+      document.getElementById('welcome-name').textContent = name.split(' ')[0];
+
+      // Stats
+      document.getElementById('stat-provider').textContent  = provider.charAt(0).toUpperCase() + provider.slice(1);
+      document.getElementById('stat-confirmed').textContent = confirmed ? 'Verified' : 'Pending';
+      document.getElementById('stat-days').textContent      = daysSince;
+
+      // Profile card
+      document.getElementById('profile-avatar').textContent = initials;
+      document.getElementById('profile-name').textContent   = name;
+      document.getElementById('profile-email').textContent  = user.email;
+
+      // Meta rows
+      document.getElementById('meta-created').textContent  = fmtDate(user.created_at);
+      document.getElementById('meta-signin').textContent   = fmtFull(user.last_sign_in_at);
+
+      const confEl = document.getElementById('meta-confirmed');
+      confEl.textContent = confirmed ? '✓ Verified' : '✗ Pending';
+      confEl.className   = 'meta-val ' + (confirmed ? 'ok' : 'warn');
+
+      document.getElementById('meta-provider').textContent  = provider;
+
+      // UID
+      document.getElementById('uid-block').textContent = user.id;
+    }
+
+    // ─── SIGN OUT ───
+    document.getElementById('btn-signout').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      // Set flag so index.html boot doesn't auto-redirect back to dashboard
+      sessionStorage.setItem('vault_logged_out', '1');
+      showToast('Signed out — see you next time!');
+      setTimeout(() => { window.location.href = 'index.html'; }, 900);
+    });
+
+    // ─── TOAST ───
+    let toastTimer;
+    function showToast(text) {
+      const t = document.getElementById('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+
+
+
+// NAVBAR ADJUSTMENT
+
+   document.addEventListener('DOMContentLoaded', () => {
+  const hamburger = document.getElementById('hamburger');
+  const navbar = document.getElementById('navbar');
+  const main = document.querySelector('.main');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = navbar.classList.toggle('is-open');
+    
+    // Calculate navbar height and push main content down on mobile
+    if (isOpen && window.innerWidth < 768) {
+      const navHeight = navbar.scrollHeight;
+      main.style.marginTop = navHeight + 'px';
+    } else {
+      main.style.marginTop = '0';
+    }
+    
+    // Maintain strict accessibility state tree
+    hamburger.setAttribute('aria-expanded', isOpen);
+  });
+
+  // Handle window resize to reset margin on desktop
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768) {
+      navbar.classList.remove('is-open');
+      main.style.marginTop = '0';
+      hamburger.setAttribute('aria-expanded', 'false');
+    }
+  });
+});
+
+  </script>
+</body>
+</html>

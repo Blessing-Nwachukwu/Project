@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courses</title>
+    <style>
+
+          body {
+                background-color: rgb(255, 255, 255);
+                font-family: 'Times New Roman', Times, serif;
+                padding: 0;
+                margin: 0;
+            }
+
+
+            header {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                padding: 20px 100px;
+                background: linear-gradient(to bottom, #FFBF00, #0A2947);
+                color: #fff;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            header .logo {
+                font-size: 24px;
+                font-weight: 600;
+            }
+
+            header ul {
+                display: flex;
+            }
+
+            header ul li {
+                list-style: none;
+                margin-right: 40px;
+            }
+
+            header ul li a {
+                text-decoration: none;
+                color: #fff;
+                font-size: 18px;
+                font-weight: 500;
+                transition: 0.3s;
+            }
+
+            header ul li a:hover {
+                color: #ff3f3f;
+            }
+
+
+            .os {
+                color: #3056ff;
+            }
+
+            .cont h1 {
+                padding: 10px;
+                margin-top: 120px;
+            }
+
+            img {
+                width: 200px;
+                height: auto;
+            }
+
+            .course-container {
+                display : grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+
+            }
+
+            a {
+                text-decoration: none;
+                color: #181616;
+            }
+
+            .course-card {
+                background: linear-gradient(to right, #38029b8e, #3a243f);
+                border-radius: 10px;
+                color: #fff;
+                padding: 20px;
+                margin: 20px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                transition: transform 0.2s;
+            }
+
+            .course-card:hover {
+                transform: translateY(-5px);
+            }
+            img {
+                width: 100%;
+                height: auto;
+                border-radius: 10px;
+            }
+
+            button {
+                background-color: #25d1fc;
+                color: #fff;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 16px;
+                font-weight: bold;
+                transition: background-color 0.3s, color 0.3s;
+            }
+
+            .cta {
+                background: #080808;
+                color: #fff;
+                padding: 50px 0;
+                text-align: center;
+            }
+
+            .cta .container {
+                max-width: 100%;
+            }
+
+
+
+            .footer .container{
+                background: #2c2b2b;
+                color: #fff;
+                text-align: center;
+                padding: 20px 0;
+            }
+
+            
+
+
+            @media (max-width: 768px) {
+                header {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+
+                header ul {
+                    flex-direction: column;
+                    margin-top: 10px;
+                }
+
+                header ul li {
+                    margin-right: 0;
+                    margin-bottom: 10px;
+                }
+            }
+
+
+
+    </style>
+</head>
+<body>
+  <header>
+        <div class="container">
+            <h1 class="logo"><em><span class="os">OS </span>Learning Academy</em></h1>
+        </div>
+
+        <div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="course-list.html">Courses</a></li>
+                    <li><a href="nfo.html">About</a></li>
+                </ul>
+            </nav>
+        </div>
+    
+    </header>
+
+
+
+    <div class="cont">
+        <h1>Available Courses</h1>
+    </div>
+
+
+    <div class="course-container">
+
+        
+        <div class="course-card">
+          <img src="asset/images/cyber.jpg" alt="Introduction to Operating Systems" class="course-image">
+            <h2>Introduction to Cybersecurity</h2>
+            <p>Learn the basics of cybersecurity, including threats, vulnerabilities, and protection strategies.</p>
+            <button class="btn">
+              <a href="index.html#get-started">Enroll Now</a>
+            </button>
+        </div>
+
+        <div class="course-card">
+          <img src="asset/images/maxresdefault.jpg" alt="AI Concepts" class="course-image">
+            <h2>Introduction to AI</h2>
+            <p>Learn the fundamentals of artificial intelligence, including machine learning and neural networks.</p>
+            <button class="btn">
+              <a href="index.html" target="_blank">
+              Enroll Now</a>
+            </button>
+        </div>
+
+        <div class="course-card">
+          <img src="asset/images/python.jpg" alt="Python Programming" class="course-image">
+            <h2>Introduction to Python Programming</h2>
+            <p>Learn the basics of Python programming, including variables, functions, and control structures.</p>
+            <button class="btn">
+              <a href="index.html" target="_blank">Enroll Now</a>
+            </button>
+        </div>
+
+        <!-- Add more course cards as needed --> 
+         
+        <div class="course-card">
+              <img src="asset/images/data-ana.jpg" alt="Data Analysis" class="course-image">
+            <h2>Data Analysis</h2>
+            <p>Learn the fundamentals of data analysis, including data visualization and statistical methods.</p>
+            <button class="btn">
+              <a href="index.html" target="_blank">Enroll Now</a>
+            </button>
+        </div>
+    </div>
+
+
+     <div class="course-container">
+
+        
+        <div class="course-card">
+          <img src="asset/images/digital.jpg" alt="Introduction to Operating Systems" class="course-image">
+            <h2>Digital Marketing Mastery</h2>
+            <p>Learn the basics of digital marketing, including SEO, social media, and content strategy.</p>
+            <button class="btn">
+              <a href="index.html" target="_blank">Enroll Now</a>
+            </button>
+        </div>
+
+        <div class="course-card">
+          <img src="asset/images/ui.jpg" alt="AI Concepts" class="course-image">
+            <h2>Introduction to UI/UX Design</h2>
+            <p>Learn the fundamentals of user interface and user experience design, including principles and best practices.</p>
+            <button class="btn">
+              <a href="index.html" target="_blank">Enroll Now</a>
+            </button>
+        </div>
+
+        <div class="course-card">
+          <img src="asset/images/machine learning.jpg" alt="Machine Learning" class="course-image">
+            <h2>Introduction to Machine Learning</h2>
+            <p>Learn the fundamentals of machine learning, including supervised and unsupervised learning techniques.</p>
+            <button class="btn">
+              <a href="index.html" target="_blank">Enroll Now</a>
+            </button>
+        </div>
+
+        <!-- Add more course cards as needed --> 
+         
+        <div class="course-card">
+              <img src="asset/images/cloud.jpg" alt="Data Analysis" class="course-image">
+            <h2>Introduction to Cloud Computing</h2>
+            <p>Learn the fundamentals of cloud computing, including deployment models and service types.</p>
+            <button class="btn">
+              <a href="index.html" target="_blank">Enroll Now</a>
+            </button>
+        </div>
+    </div>
+
+      <section class="cta">
+        <div class="container">
+            <h2>Ready to Start Learning?</h2>
+            <button class="btn">
+                <a href="login.html">Join Now</a>
+            </button>
+        </div>
+    </section>
+
+    <section class="footer">
+        <div class="container">
+            <p>&copy; 2024 OS Learning Academy. All rights reserved.</p>
+        </div>
+    </section>
+</body>
+</html>
